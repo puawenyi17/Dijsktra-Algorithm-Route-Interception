@@ -1,3 +1,5 @@
+import heapq
+
 class Vertex:
     def __init__(self, idx):
         self.idx = idx
@@ -36,8 +38,9 @@ class Vertex:
 
 class Graph:
 
-    def __init__(self):
-        self.edges = []
+    def __init__(self, roads):
+        self.construct_edges(roads)
+
 
     def construct_edges(self, roads):
         self.edges = (max(u[0] for u in roads) + 1) * [0]
@@ -50,3 +53,45 @@ class Graph:
                 self.edges[v_idx] = Vertex(v_idx)
 
             self.edges[u_idx].add_neighbour((v_idx, time, cost))
+
+        
+
+
+def dijsktra_interception(roads, stations, start, friendStart):
+    graph = Graph(roads).edges
+    my_heap = [graph[start]]
+    discovered_list = [(start, 0)]
+
+    station_time = [None] * len(stations)
+    all_stations = [None] * len(stations)
+    total_loop_time = 0
+        
+    for index in range(len(stations)):
+      all_stations[index] , station_time[index] = stations[index][0] , stations[index][1]
+      graph[all_stations[index]].location_type = "station"
+      total_loop_time += stations[index][1]
+
+    best_total_time = float('inf')
+    best_total_cost = float('inf')
+    best_state = None
+
+    while my_heap:
+
+        current_vertex = heapq.heappop(my_heap)
+        cost = current_vertex.cost
+        time = current_vertex.time
+
+        if graph[current_vertex.idx].location_type == "station":
+          if current_vertex.idx == get_friend_position(current_vertex, all_stations, total_loop_time, station_time):
+
+            if best_total_cost > current_vertex.cost:
+                best_total_cost = current_vertex.cost
+                best_total_time = current_vertex.time
+                best_state = current_vertex
+
+            elif best_total_cost == current_vertex.cost and best_total_time > current_vertex.time:
+                best_total_cost = current_vertex.cost
+                best_total_time = current_vertex.time
+                best_state = current_vertex
+
+
